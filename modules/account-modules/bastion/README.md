@@ -54,4 +54,58 @@ In IAM policies, scope Session Manager access with `ssm:resourceTag/aws:autoscal
 - Use the `arm64` AMI parameter only with a Graviton instance type (t4g, m7g, ...). The module checks this.
 
 <!-- BEGIN_TF_DOCS -->
+## Requirements
+
+| Name | Version |
+|------|---------|
+| <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.5 |
+| <a name="requirement_aws"></a> [aws](#requirement\_aws) | >= 5.40 |
+
+## Providers
+
+| Name | Version |
+|------|---------|
+| <a name="provider_aws"></a> [aws](#provider\_aws) | >= 5.40 |
+
+## Modules
+
+No modules.
+
+## Resources
+
+| Name | Type |
+|------|------|
+| [aws_autoscaling_group.bastion](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/autoscaling_group) | resource |
+| [aws_iam_role.scheduler](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/iam_role) | resource |
+| [aws_iam_role_policy.scheduler](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/iam_role_policy) | resource |
+| [aws_launch_template.bastion](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/launch_template) | resource |
+| [aws_scheduler_schedule.replace](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/scheduler_schedule) | resource |
+| [aws_security_group.bastion](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/security_group) | resource |
+| [aws_caller_identity.current](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/data-sources/caller_identity) | data source |
+
+## Inputs
+
+| Name | Description | Type | Default | Required |
+|------|-------------|------|---------|:--------:|
+| <a name="input_additional_security_group_ids"></a> [additional\_security\_group\_ids](#input\_additional\_security\_group\_ids) | Extra security groups to attach, e.g. ones that databases already allow. | `list(string)` | `[]` | no |
+| <a name="input_ami_ssm_parameter"></a> [ami\_ssm\_parameter](#input\_ami\_ssm\_parameter) | Public SSM parameter that names the Amazon Linux 2023 AMI. It is resolved at every launch. Use the arm64 parameter only with a Graviton instance type (t4g, m7g, ...). | `string` | `"/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64"` | no |
+| <a name="input_instance_profile_name"></a> [instance\_profile\_name](#input\_instance\_profile\_name) | Instance profile with AmazonSSMManagedInstanceCore, e.g. module.bastion\_role.instance\_profile. | `string` | n/a | yes |
+| <a name="input_instance_type"></a> [instance\_type](#input\_instance\_type) | EC2 instance type. Use t3.micro or larger; dnf runs out of memory on nano types. | `string` | `"t3.micro"` | no |
+| <a name="input_max_instance_lifetime_days"></a> [max\_instance\_lifetime\_days](#input\_max\_instance\_lifetime\_days) | Backstop: if a scheduled replacement is missed, AWS replaces any instance older than this many days (1-365). Keep it longer than the schedule interval. | `number` | `8` | no |
+| <a name="input_name"></a> [name](#input\_name) | Bastion name, used for the Name tag, Auto Scaling group, launch template and security group. | `string` | n/a | yes |
+| <a name="input_replacement_schedule"></a> [replacement\_schedule](#input\_replacement\_schedule) | When the bastion is replaced with a fresh instance, as an EventBridge Scheduler cron expression. Pick a time nobody is connected; replacement ends open sessions. | `string` | `"cron(0 6 ? * SUN *)"` | no |
+| <a name="input_replacement_schedule_timezone"></a> [replacement\_schedule\_timezone](#input\_replacement\_schedule\_timezone) | Time zone for replacement\_schedule. | `string` | `"America/New_York"` | no |
+| <a name="input_root_volume_size"></a> [root\_volume\_size](#input\_root\_volume\_size) | Root volume size in GiB. | `number` | `8` | no |
+| <a name="input_subnet_ids"></a> [subnet\_ids](#input\_subnet\_ids) | Private subnets to launch in. They need outbound access to SSM and the Amazon Linux repositories (NAT or transit gateway). | `list(string)` | n/a | yes |
+| <a name="input_tags"></a> [tags](#input\_tags) | Extra tags for the instance, its volume and the module's resources. | `map(string)` | `{}` | no |
+| <a name="input_user_data"></a> [user\_data](#input\_user\_data) | Optional shell script (bash, no #! line needed) run at every launch after the OS update, to install tools the bastion needs. Anything else on the instance is lost at each replacement. | `string` | `null` | no |
+| <a name="input_vpc_id"></a> [vpc\_id](#input\_vpc\_id) | VPC the bastion runs in. | `string` | n/a | yes |
+
+## Outputs
+
+| Name | Description |
+|------|-------------|
+| <a name="output_autoscaling_group_name"></a> [autoscaling\_group\_name](#output\_autoscaling\_group\_name) | Auto Scaling group that keeps the bastion running. The instance ID changes at every replacement; look it up by this group (see README). |
+| <a name="output_launch_template_id"></a> [launch\_template\_id](#output\_launch\_template\_id) | Launch template used by the Auto Scaling group. |
+| <a name="output_security_group_id"></a> [security\_group\_id](#output\_security\_group\_id) | The bastion's security group. Allow it on targets in the same VPC or reachable by security-group reference; the private IP changes at every replacement. Its egress is managed inline, so don't attach separate egress rule resources to it. |
 <!-- END_TF_DOCS -->
