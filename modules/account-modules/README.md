@@ -9,6 +9,7 @@ Account-level infrastructure modules. These modules are designed for setting up 
 | [alb-private](./alb-private) | Private Application Load Balancer |
 | [alb-public](./alb-public) | Public Application Load Balancer |
 | [aurora-postgres](./aurora-postgres) | Aurora PostgreSQL cluster |
+| [bastion](./bastion) | Bastion host replaced weekly with the newest Amazon Linux 2023 AMI (SSM access only) |
 | [bastion_role](./bastion_role) | Bastion host IAM role |
 | [certificate](./certificate) | ACM certificate |
 | [cloudfront-dist](./cloudfront-dist) | CloudFront distribution |
