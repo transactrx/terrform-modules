@@ -83,13 +83,14 @@ resource "aws_launch_template" "bastion" {
   }
 }
 
-# One instance. Replacements launch the new instance before terminating the old
-# one, so a bastion is always available.
+# At most one instance. On demand (the default) it starts at zero and someone
+# sets the desired capacity to 1 when they need the bastion; always_on keeps one
+# running. Replacements launch the new instance before terminating the old one.
 resource "aws_autoscaling_group" "bastion" {
   name                      = var.name
-  min_size                  = 1
+  min_size                  = var.always_on ? 1 : 0
   max_size                  = 1
-  desired_capacity          = 1
+  desired_capacity          = var.always_on ? 1 : 0
   vpc_zone_identifier       = var.subnet_ids
   max_instance_lifetime     = var.max_instance_lifetime_days * 86400
   health_check_type         = "EC2"
@@ -119,10 +120,32 @@ resource "aws_autoscaling_group" "bastion" {
       propagate_at_launch = false
     }
   }
+
+  # Starting and stopping the bastion changes desired capacity outside
+  # Terraform; an apply must not undo that.
+  lifecycle {
+    ignore_changes = [desired_capacity]
+  }
 }
 
-# Weekly replacement at a fixed time, so it doesn't drift into working hours.
+# On demand: stop the bastion every evening so a forgotten one doesn't keep running.
+resource "aws_autoscaling_schedule" "auto_stop" {
+  count = !var.always_on && var.auto_stop_schedule != null ? 1 : 0
+
+  scheduled_action_name  = "auto-stop"
+  autoscaling_group_name = aws_autoscaling_group.bastion.name
+  recurrence             = var.auto_stop_schedule
+  time_zone              = var.schedule_timezone
+  min_size               = 0
+  max_size               = 1
+  desired_capacity       = 0
+}
+
+# Always on: weekly replacement at a fixed time, so it doesn't drift into
+# working hours. On demand, every start is already a fresh instance.
 resource "aws_iam_role" "scheduler" {
+  count = var.always_on ? 1 : 0
+
   name_prefix = "${substr(var.name, 0, 20)}-replace-"
   tags        = var.tags
   assume_role_policy = jsonencode({
@@ -137,8 +160,10 @@ resource "aws_iam_role" "scheduler" {
 }
 
 resource "aws_iam_role_policy" "scheduler" {
+  count = var.always_on ? 1 : 0
+
   name = "start-instance-refresh"
-  role = aws_iam_role.scheduler.id
+  role = aws_iam_role.scheduler[0].id
   policy = jsonencode({
     Version = "2012-10-17"
     Statement = [{
@@ -150,10 +175,12 @@ resource "aws_iam_role_policy" "scheduler" {
 }
 
 resource "aws_scheduler_schedule" "replace" {
+  count = var.always_on ? 1 : 0
+
   name                         = "${var.name}-replace"
   description                  = "Replace bastion ${var.name} with a fresh instance on the newest AMI."
   schedule_expression          = var.replacement_schedule
-  schedule_expression_timezone = var.replacement_schedule_timezone
+  schedule_expression_timezone = var.schedule_timezone
 
   flexible_time_window {
     mode = "OFF"
@@ -161,7 +188,7 @@ resource "aws_scheduler_schedule" "replace" {
 
   target {
     arn      = "arn:aws:scheduler:::aws-sdk:autoscaling:startInstanceRefresh"
-    role_arn = aws_iam_role.scheduler.arn
+    role_arn = aws_iam_role.scheduler[0].arn
     input = jsonencode({
       AutoScalingGroupName = aws_autoscaling_group.bastion.name
       Strategy             = "Rolling"

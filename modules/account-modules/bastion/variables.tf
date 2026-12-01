@@ -24,8 +24,25 @@ variable "instance_type" {
   default     = "t3.micro"
 }
 
+variable "always_on" {
+  description = "false (default): no instance runs until someone starts one (see the start_command output), and auto_stop_schedule stops it. true: one instance always runs and is replaced on replacement_schedule."
+  type        = bool
+  default     = false
+}
+
+variable "auto_stop_schedule" {
+  description = "On demand only: when a running bastion is stopped, as a Unix cron expression (minute hour day month weekday) in schedule_timezone. Default 19:00 every day. null never stops it automatically."
+  type        = string
+  default     = "0 19 * * *"
+
+  validation {
+    condition     = var.auto_stop_schedule == null || length(split(" ", trimspace(coalesce(var.auto_stop_schedule, "x")))) == 5
+    error_message = "auto_stop_schedule must be a five-field Unix cron expression, e.g. \"0 19 * * *\", or null."
+  }
+}
+
 variable "replacement_schedule" {
-  description = "When the bastion is replaced with a fresh instance, as an EventBridge Scheduler cron expression. Pick a time nobody is connected; replacement ends open sessions."
+  description = "Always on only: when the bastion is replaced with a fresh instance, as an EventBridge Scheduler cron expression in schedule_timezone. Pick a time nobody is connected; replacement ends open sessions."
   type        = string
   default     = "cron(0 6 ? * SUN *)"
 
@@ -35,14 +52,14 @@ variable "replacement_schedule" {
   }
 }
 
-variable "replacement_schedule_timezone" {
-  description = "Time zone for replacement_schedule."
+variable "schedule_timezone" {
+  description = "Time zone for auto_stop_schedule and replacement_schedule."
   type        = string
   default     = "America/New_York"
 }
 
 variable "max_instance_lifetime_days" {
-  description = "Backstop: if a scheduled replacement is missed, AWS replaces any instance older than this many days (1-365). Keep it longer than the schedule interval."
+  description = "Backstop: AWS replaces any instance older than this many days (1-365), e.g. a missed weekly replacement or an on-demand bastion with auto-stop turned off."
   type        = number
   default     = 8
 
