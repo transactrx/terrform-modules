@@ -12,3 +12,13 @@ output "launch_template_id" {
   description = "Launch template used by the Auto Scaling group."
   value       = aws_launch_template.bastion.id
 }
+
+output "start_command" {
+  description = "Starts the bastion (on demand). The instance is ready for Session Manager in about two minutes."
+  value       = "aws autoscaling set-desired-capacity --auto-scaling-group-name ${aws_autoscaling_group.bastion.name} --desired-capacity 1"
+}
+
+output "stop_command" {
+  description = "Stops (terminates) the bastion when on demand."
+  value       = "aws autoscaling set-desired-capacity --auto-scaling-group-name ${aws_autoscaling_group.bastion.name} --desired-capacity 0"
+}
