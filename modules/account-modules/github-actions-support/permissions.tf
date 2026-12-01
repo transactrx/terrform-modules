@@ -113,6 +113,31 @@ resource "aws_iam_role_policy" "allow_ec2_actions" {
   policy = data.aws_iam_policy_document.allow_ec2_actions.json
 }
 
+# EC2 Auto Scaling groups built from launch templates, such as the bastion
+# module. Creating a group from a launch template also checks that the caller
+# may launch instances from it (ec2:RunInstances); iam:PassRole for the instance
+# profile is granted in allow_iam_role_creation.
+data "aws_iam_policy_document" "allow_ec2_auto_scaling_groups" {
+  version = "2012-10-17"
+  statement {
+    effect = "Allow"
+    actions = [
+      "autoscaling:*",
+      "ec2:*LaunchTemplate",
+      "ec2:*LaunchTemplateVersion",
+      "ec2:*LaunchTemplateVersions",
+      "ec2:RunInstances",
+    ]
+    resources = ["*"]
+  }
+}
+
+resource "aws_iam_role_policy" "allow_ec2_auto_scaling_groups" {
+  name   = "allow_ec2_auto_scaling_groups"
+  role   = aws_iam_role.github_actions.name
+  policy = data.aws_iam_policy_document.allow_ec2_auto_scaling_groups.json
+}
+
 data "aws_iam_policy_document" "allow_cloudwatch_logs_actions" {
   version = "2012-10-17"
   statement {
