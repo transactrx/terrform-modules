@@ -33,17 +33,17 @@ resource "aws_cloudfront_distribution" "proxy" {
     }
   }
 
-  aliases = [var.public_dns_name]
-  enabled = true
-  is_ipv6_enabled = true
+  aliases             = [var.public_dns_name]
+  enabled             = true
+  is_ipv6_enabled     = true
   default_root_object = "/"
 
   default_cache_behavior {
-    target_origin_id       = var.name
-    viewer_protocol_policy = "redirect-to-https"
-    allowed_methods        = ["HEAD", "DELETE", "POST", "GET", "OPTIONS", "PUT", "PATCH"]
-    cached_methods         = ["GET", "HEAD", "OPTIONS"]
-    compress               = true
+    target_origin_id         = var.name
+    viewer_protocol_policy   = "redirect-to-https"
+    allowed_methods          = ["HEAD", "DELETE", "POST", "GET", "OPTIONS", "PUT", "PATCH"]
+    cached_methods           = ["GET", "HEAD", "OPTIONS"]
+    compress                 = true
     cache_policy_id          = var.cache_policy_id
     origin_request_policy_id = var.origin_request_policy_id
   }
@@ -70,4 +70,25 @@ output "domain_name" {
 }
 output "zone_id" {
   value = aws_cloudfront_distribution.proxy.hosted_zone_id
+}
+
+variable "access_logs_bucket_arn" {
+  type        = string
+  default     = null
+  description = "When set, delivers this distribution's access logs (who connected, TLS version and cipher; no URLs or query strings) to this S3 bucket. See cloudfront-access-logs-bucket."
+}
+
+module "access_logs" {
+  count            = var.access_logs_bucket_arn == null ? 0 : 1
+  source           = "../cloudfront-access-logs"
+  distribution_id  = aws_cloudfront_distribution.proxy.id
+  distribution_arn = aws_cloudfront_distribution.proxy.arn
+  bucket_arn       = var.access_logs_bucket_arn
+}
+
+output "id" {
+  value = aws_cloudfront_distribution.proxy.id
+}
+output "arn" {
+  value = aws_cloudfront_distribution.proxy.arn
 }
