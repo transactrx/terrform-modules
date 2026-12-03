@@ -108,6 +108,16 @@ variable "networkLoadBalancerAttachments" {
       # (e.g. app-terminated mutual TLS) coexist with TLS attachments on the
       # same service.
       targetProtocol = optional(string)
+      # Optional target-group health check overrides. Unset = TCP check on
+      # healthCheckPort with unhealthy threshold 2 (the long-standing default).
+      # Set healthCheckProtocol = "HTTP"/"HTTPS" with healthCheckPath to check
+      # an application endpoint instead.
+      healthCheckProtocol           = optional(string)
+      healthCheckPath               = optional(string)
+      healthCheckMatcher            = optional(string)
+      healthCheckUnhealthyThreshold = optional(number)
+      healthCheckTimeout            = optional(number)
+      healthCheckInterval           = optional(number)
   }))
   default = [{
     containerName   = null
@@ -175,10 +185,14 @@ resource "aws_lb_target_group" "nlbTargetGroup" {
     }
   }
   health_check {
-    protocol            = "TCP"
+    protocol            = coalesce(var.networkLoadBalancerAttachments[count.index].healthCheckProtocol, "TCP")
     port                = var.networkLoadBalancerAttachments[count.index].healthCheckPort == null ? var.networkLoadBalancerAttachments[count.index].containerPort : var.networkLoadBalancerAttachments[count.index].healthCheckPort
+    path                = var.networkLoadBalancerAttachments[count.index].healthCheckPath
+    matcher             = var.networkLoadBalancerAttachments[count.index].healthCheckMatcher
     healthy_threshold   = 3
-    unhealthy_threshold = 2
+    unhealthy_threshold = coalesce(var.networkLoadBalancerAttachments[count.index].healthCheckUnhealthyThreshold, 2)
+    timeout             = var.networkLoadBalancerAttachments[count.index].healthCheckTimeout
+    interval            = var.networkLoadBalancerAttachments[count.index].healthCheckInterval
     enabled             = true
   }
   vpc_id = var.vpc_id
