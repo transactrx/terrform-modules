@@ -37,7 +37,7 @@ No requirements.
 
 | Name | Description | Type | Default | Required |
 |------|-------------|------|---------|:--------:|
-| <a name="input_access_logs_bucket_name"></a> [access\_logs\_bucket\_name](#input\_access\_logs\_bucket\_name) | When set, delivers this distribution's access logs (who connected, TLS version and cipher; no URLs or query strings) to this S3 bucket. Pass the cloudfront-access-logs-bucket module's bucket output. | `string` | `null` | no |
+| <a name="input_access_logs_bucket_name"></a> [access\_logs\_bucket\_name](#input\_access\_logs\_bucket\_name) | When set, delivers this distribution's access logs (who connected, TLS version and cipher, path, status and timings; no query strings or cookies) to this S3 bucket. Pass the cloudfront-access-logs-bucket module's bucket output. | `string` | `null` | no |
 | <a name="input_acm_certificate_arn"></a> [acm\_certificate\_arn](#input\_acm\_certificate\_arn) | n/a | `string` | n/a | yes |
 | <a name="input_cache_policy_id"></a> [cache\_policy\_id](#input\_cache\_policy\_id) | n/a | `string` | n/a | yes |
 | <a name="input_destination_domain"></a> [destination\_domain](#input\_destination\_domain) | n/a | `string` | n/a | yes |

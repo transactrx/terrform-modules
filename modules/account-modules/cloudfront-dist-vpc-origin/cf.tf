@@ -75,7 +75,7 @@ output "zone_id" {
 variable "access_logs_bucket_name" {
   type        = string
   default     = null
-  description = "When set, delivers this distribution's access logs (who connected, TLS version and cipher; no URLs or query strings) to this S3 bucket. Pass the cloudfront-access-logs-bucket module's bucket output."
+  description = "When set, delivers this distribution's access logs (who connected, TLS version and cipher, path, status and timings; no query strings or cookies) to this S3 bucket. Pass the cloudfront-access-logs-bucket module's bucket output."
 }
 
 module "access_logs" {

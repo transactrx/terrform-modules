@@ -1,7 +1,8 @@
 # Delivers a CloudFront distribution's access logs (standard logging v2) to
-# an S3 bucket. The default field list records who connected and with which
-# TLS version and cipher; it leaves out URL paths, query strings, cookies and
-# referers so request contents (possible PHI) never reach the bucket.
+# an S3 bucket. The default field list records who connected, with which
+# TLS version and cipher, the path, status, sizes and timings. It leaves out
+# query strings, cookies and referers so request contents (possible PHI)
+# never reach the bucket.
 # CloudFront log delivery resources must live in us-east-1.
 
 variable "distribution_id" {
@@ -20,18 +21,37 @@ variable "bucket_arn" {
 variable "record_fields" {
   type = list(string)
   default = [
-    "timestamp",
+    "timestamp(ms)",
     "DistributionId",
-    "x-edge-request-id",
     "x-edge-location",
     "c-ip",
+    "c-country",
     "asn",
+    "x-forwarded-for",
+    "cs-method",
+    "cs(Host)",
     "x-host-header",
-    "cs(User-Agent)",
+    "cs-uri-stem",
+    "cs-protocol",
     "cs-protocol-version",
-    "sc-status",
     "ssl-protocol",
     "ssl-cipher",
+    "cs(User-Agent)",
+    "cs-bytes",
+    "sc-status",
+    "sc-bytes",
+    "sc-content-type",
+    "sc-content-len",
+    "time-taken",
+    "time-to-first-byte",
+    "origin-fbl",
+    "origin-lbl",
+    "x-edge-result-type",
+    "x-edge-response-result-type",
+    "x-edge-detailed-result-type",
+    "sr-reason",
+    "x-edge-request-id",
+    "connection-id",
   ]
 }
 
