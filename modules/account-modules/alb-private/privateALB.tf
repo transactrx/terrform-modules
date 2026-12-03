@@ -101,7 +101,7 @@ resource "aws_alb_listener" "defaultListener" {
   port = 443
   protocol = "HTTPS"
   certificate_arn = var.publicCertificate
-  ssl_policy = "ELBSecurityPolicy-TLS-1-2-Ext-2018-06"
+  ssl_policy = "ELBSecurityPolicy-TLS13-1-2-Ext2-PQ-2025-09"
   default_action {
     type = "fixed-response"
 
