@@ -38,7 +38,7 @@ No requirements.
 | Name | Description | Type | Default | Required |
 |------|-------------|------|---------|:--------:|
 | <a name="input_GEO_ALLOWED_COUNTRIES"></a> [GEO\_ALLOWED\_COUNTRIES](#input\_GEO\_ALLOWED\_COUNTRIES) | n/a | `list(string)` | <pre>[<br/>  "US"<br/>]</pre> | no |
-| <a name="input_access_logs_bucket_arn"></a> [access\_logs\_bucket\_arn](#input\_access\_logs\_bucket\_arn) | When set, delivers this distribution's access logs (who connected, TLS version and cipher; no URLs or query strings) to this S3 bucket. See cloudfront-access-logs-bucket. | `string` | `null` | no |
+| <a name="input_access_logs_bucket_name"></a> [access\_logs\_bucket\_name](#input\_access\_logs\_bucket\_name) | When set, delivers this distribution's access logs (who connected, TLS version and cipher; no URLs or query strings) to this S3 bucket. Pass the cloudfront-access-logs-bucket module's bucket output. | `string` | `null` | no |
 | <a name="input_acm_certificate_arn"></a> [acm\_certificate\_arn](#input\_acm\_certificate\_arn) | n/a | `string` | n/a | yes |
 | <a name="input_additional_aliases"></a> [additional\_aliases](#input\_additional\_aliases) | Extra alternate domain names (CNAMEs) to serve from this distribution, in addition to public\_dns\_name. The ACM certificate must cover all of them. | `list(string)` | `[]` | no |
 | <a name="input_cache_policy_id"></a> [cache\_policy\_id](#input\_cache\_policy\_id) | n/a | `string` | n/a | yes |

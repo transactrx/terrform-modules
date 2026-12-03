@@ -49,5 +49,5 @@ No modules.
 | Name | Description |
 |------|-------------|
 | <a name="output_arn"></a> [arn](#output\_arn) | n/a |
-| <a name="output_bucket"></a> [bucket](#output\_bucket) | n/a |
+| <a name="output_bucket"></a> [bucket](#output\_bucket) | Known at plan time (it comes from config), and read through the bucket policy so anything using it is created after the policy is in place. |
 <!-- END_TF_DOCS -->
