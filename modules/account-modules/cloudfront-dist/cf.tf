@@ -111,18 +111,18 @@ output "zone_id" {
   value = aws_cloudfront_distribution.proxy.hosted_zone_id
 }
 
-variable "access_logs_bucket_arn" {
+variable "access_logs_bucket_name" {
   type        = string
   default     = null
-  description = "When set, delivers this distribution's access logs (who connected, TLS version and cipher; no URLs or query strings) to this S3 bucket. See cloudfront-access-logs-bucket."
+  description = "When set, delivers this distribution's access logs (who connected, TLS version and cipher; no URLs or query strings) to this S3 bucket. Pass the cloudfront-access-logs-bucket module's bucket output."
 }
 
 module "access_logs" {
-  count            = var.access_logs_bucket_arn == null ? 0 : 1
+  count            = var.access_logs_bucket_name == null ? 0 : 1
   source           = "../cloudfront-access-logs"
   distribution_id  = aws_cloudfront_distribution.proxy.id
   distribution_arn = aws_cloudfront_distribution.proxy.arn
-  bucket_arn       = var.access_logs_bucket_arn
+  bucket_arn       = "arn:aws:s3:::${var.access_logs_bucket_name}"
 }
 
 output "id" {

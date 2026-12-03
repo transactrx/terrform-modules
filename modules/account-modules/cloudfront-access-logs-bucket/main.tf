@@ -53,7 +53,7 @@ resource "aws_s3_bucket_lifecycle_configuration" "this" {
 }
 
 resource "aws_s3_bucket_policy" "this" {
-  bucket = aws_s3_bucket.this.id
+  bucket = aws_s3_bucket.this.bucket
   policy = jsonencode({
     Version = "2012-10-17"
     Statement = [
@@ -90,6 +90,8 @@ output "arn" {
   value = aws_s3_bucket.this.arn
 }
 
+# Known at plan time (it comes from config), and read through the bucket
+# policy so anything using it is created after the policy is in place.
 output "bucket" {
-  value = aws_s3_bucket.this.bucket
+  value = aws_s3_bucket_policy.this.bucket
 }
