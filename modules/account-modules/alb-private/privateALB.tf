@@ -46,6 +46,12 @@ variable "access_logs_prefix" {
   description = "S3 key prefix for ALB access logs."
 }
 
+variable "ssl_policy" {
+  description = "TLS security policy for the HTTPS listener. Default keeps the previous hardcoded policy so existing consumers plan clean; set ELBSecurityPolicy-TLS13-1-2-PQ-2025-09 for TLS 1.3 with hybrid post-quantum ML-KEM key exchange."
+  type        = string
+  default     = "ELBSecurityPolicy-TLS-1-2-Ext-2018-06"
+}
+
 resource "aws_security_group" "ALBSecurityGroup" {
   name = var.albName
   description = "Security for the private Load Balancer"
@@ -101,7 +107,7 @@ resource "aws_alb_listener" "defaultListener" {
   port = 443
   protocol = "HTTPS"
   certificate_arn = var.publicCertificate
-  ssl_policy = "ELBSecurityPolicy-TLS-1-2-Ext-2018-06"
+  ssl_policy = var.ssl_policy
   default_action {
     type = "fixed-response"
 
