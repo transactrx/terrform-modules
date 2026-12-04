@@ -52,6 +52,7 @@ No modules.
 | <a name="input_publicCertificate"></a> [publicCertificate](#input\_publicCertificate) | n/a | `string` | n/a | yes |
 | <a name="input_publicDomain"></a> [publicDomain](#input\_publicDomain) | n/a | `string` | n/a | yes |
 | <a name="input_publicDomainNaked"></a> [publicDomainNaked](#input\_publicDomainNaked) | n/a | `string` | n/a | yes |
+| <a name="input_ssl_policy"></a> [ssl\_policy](#input\_ssl\_policy) | TLS security policy for the HTTPS listener. Default keeps the previous hardcoded policy so existing consumers plan clean; set ELBSecurityPolicy-TLS13-1-2-PQ-2025-09 for TLS 1.3 with hybrid post-quantum ML-KEM key exchange. | `string` | `"ELBSecurityPolicy-TLS-1-2-Ext-2018-06"` | no |
 | <a name="input_vpcId"></a> [vpcId](#input\_vpcId) | n/a | `string` | n/a | yes |
 
 ## Outputs
