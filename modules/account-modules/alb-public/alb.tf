@@ -28,6 +28,12 @@ variable "additional_certificate_arns" {
   type = list(string)
 }
 
+variable "ssl_policy" {
+  description = "TLS security policy for the HTTPS listener"
+  type        = string
+  default     = "ELBSecurityPolicy-TLS13-1-2-2021-06"
+}
+
 # Default action for the :443 listener, returned when no listener rule matches.
 # The defaults reproduce this module's previous hardcoded response, so existing
 # consumers plan clean; override them to serve a friendlier page instead.
@@ -95,7 +101,7 @@ resource "aws_lb_listener" "defaultListener443" {
   load_balancer_arn = aws_lb.alb.arn
   port              = 443
   protocol          = "HTTPS"
-  ssl_policy        = "ELBSecurityPolicy-TLS13-1-2-2021-06"
+  ssl_policy        = var.ssl_policy
   certificate_arn   = var.certificate_arn
   default_action {
     type = "fixed-response"
