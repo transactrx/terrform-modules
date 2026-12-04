@@ -29,9 +29,9 @@ variable "additional_certificate_arns" {
 }
 
 variable "ssl_policy" {
-  description = "TLS security policy for the HTTPS listener"
+  description = "TLS security policy for the HTTPS listener (default adds hybrid post-quantum ML-KEM key exchange on TLS 1.3; same TLS 1.2 ciphers as TLS13-1-2-2021-06)"
   type        = string
-  default     = "ELBSecurityPolicy-TLS13-1-2-2021-06"
+  default     = "ELBSecurityPolicy-TLS13-1-2-PQ-2025-09"
 }
 
 # Default action for the :443 listener, returned when no listener rule matches.
