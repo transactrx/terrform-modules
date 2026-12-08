@@ -144,9 +144,9 @@ variable "ecs_service_protocol" {
 }
 
 variable "nlb_tls_policy" {
-  description = "Default SSL/TLS security policy for NLB TLS listeners."
+  description = "Default SSL/TLS security policy for NLB TLS listeners (default adds hybrid post-quantum ML-KEM key exchange on TLS 1.3; same TLS versions and ciphers as TLS13-1-2-2021-06)."
   type        = string
-  default     = "ELBSecurityPolicy-TLS13-1-2-2021-06"
+  default     = "ELBSecurityPolicy-TLS13-1-2-PQ-2025-09"
 }
 
 resource "aws_lb_listener" "nlbListeners" {
