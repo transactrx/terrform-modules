@@ -10,6 +10,19 @@ module "github-actions-support" {
 }
 ```
 
+## Optional RSCoder EC2 deployment
+
+Set `enable_rscoder_ec2 = true` on the primary (east or unsuffixed) call to allow
+the RSCoder GitHub Actions workflow to manage its workspace instance profiles
+and tag its host and agent roles. The default is disabled. When enabled, both
+Development and Production are included. To choose one, also set
+`rscoder_environments = ["Production"]` or `["Development"]`.
+
+This adds an inline policy on the existing deployment role. Each grant checks
+the GitHub repository, environment and deployment session. Existing trust
+and other role permissions still apply. This option does not restrict other
+grants, register accounts with RSCoder, or start workspaces.
+
 <!-- BEGIN_TF_DOCS -->
 ## Requirements
 
