@@ -80,6 +80,7 @@ No modules.
 | [aws_iam_role_policy.allow_kafka_vpc_connections](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/iam_role_policy) | resource |
 | [aws_iam_role_policy.allow_sqs_actions](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/iam_role_policy) | resource |
 | [aws_iam_role_policy.allow_ssm_params_actions](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/iam_role_policy) | resource |
+| [aws_iam_role_policy.rscoder_ec2_profile](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/iam_role_policy) | resource |
 | [aws_iam_role_policy_attachment.attach_terraform_lock_policy](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/iam_role_policy_attachment) | resource |
 | [aws_iam_role_policy_attachment.attach_terraform_s3_policy](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/iam_role_policy_attachment) | resource |
 | [aws_s3_bucket.terraformBucket](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/s3_bucket) | resource |
@@ -133,10 +134,12 @@ No modules.
 | Name | Description | Type | Default | Required |
 |------|-------------|------|---------|:--------:|
 | <a name="input_branch_name"></a> [branch\_name](#input\_branch\_name) | GitHub branch pattern to allow | `string` | n/a | yes |
+| <a name="input_enable_rscoder_ec2"></a> [enable\_rscoder\_ec2](#input\_enable\_rscoder\_ec2) | Allow the RSCoder workflow to provision EC2 workspace profiles. | `bool` | `false` | no |
 | <a name="input_identity_provider_arn"></a> [identity\_provider\_arn](#input\_identity\_provider\_arn) | ARN of the existing GitHub OIDC provider (optional) | `string` | `null` | no |
 | <a name="input_name"></a> [name](#input\_name) | Base name for resources | `string` | n/a | yes |
 | <a name="input_private-subnet-ids"></a> [private-subnet-ids](#input\_private-subnet-ids) | Private subnet IDs (as string) | `string` | n/a | yes |
 | <a name="input_region"></a> [region](#input\_region) | Optional suffix to append to resource names for regional scoping (e.g., 'west'). | `string` | `""` | no |
+| <a name="input_rscoder_environments"></a> [rscoder\_environments](#input\_rscoder\_environments) | RSCoder deployment environments included when EC2 support is enabled. | `set(string)` | <pre>[<br/>  "Development",<br/>  "Production"<br/>]</pre> | no |
 | <a name="input_vpc-id"></a> [vpc-id](#input\_vpc-id) | VPC ID | `string` | n/a | yes |
 
 ## Outputs
