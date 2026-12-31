@@ -653,33 +653,26 @@ resource "aws_iam_role_policy" "allow_kafka_vpc_connections" {
   policy = data.aws_iam_policy_document.allow_kafka_vpc_connections.json
 }
 
-# Account-level IAM that account repos manage alongside this module: IAM users
-# and their policies, instance profiles, this module's own OIDC provider and
-# role trust, and aws_iam_policy_attachment (which lists every entity on the
-# policy). No access keys or console passwords: the role cannot create
-# credentials for the users it manages.
+# Account-level IAM that account repos manage alongside this module. Roles and
+# instance profiles can be changed. Users, groups and identity providers are
+# read-only, so a plan works; an administrator applies changes to them.
 data "aws_iam_policy_document" "allow_iam_account_resources" {
   version = "2012-10-17"
 
   statement {
     effect = "Allow"
     actions = [
-      "iam:*User",
-      "iam:*UserPolicy",
-      "iam:*UserPolicies",
+      "iam:GetUser",
+      "iam:GetUserPolicy",
+      "iam:ListUserPolicies",
+      "iam:ListAttachedUserPolicies",
       "iam:ListUserTags",
       "iam:ListGroupsForUser",
       "iam:ListAccessKeys",
-      "iam:ListSigningCertificates",
-      "iam:ListSSHPublicKeys",
-      "iam:ListServiceSpecificCredentials",
-      "iam:ListMFADevices",
-      "iam:GetLoginProfile",
-      "iam:*InstanceProfile*",
-      "iam:*OpenIDConnectProvider*",
+      "iam:GetOpenIDConnectProvider",
+      "iam:ListOpenIDConnectProvider*",
       "iam:ListEntitiesForPolicy",
-      "iam:AttachGroupPolicy",
-      "iam:DetachGroupPolicy",
+      "iam:*InstanceProfile*",
       "iam:ListPolicyTags",
       "iam:TagPolicy",
       "iam:UntagPolicy",
@@ -689,6 +682,21 @@ data "aws_iam_policy_document" "allow_iam_account_resources" {
       "iam:UpdateRole",
       "iam:UpdateRoleDescription",
       "iam:UpdateAssumeRolePolicy"
+    ]
+    resources = ["*"]
+  }
+
+  # GitHub must never create a user or a credential. This wins over any allow
+  # in the role's other policies.
+  statement {
+    effect = "Deny"
+    actions = [
+      "iam:CreateUser",
+      "iam:*AccessKey",
+      "iam:*LoginProfile",
+      "iam:*ServiceSpecificCredential",
+      "iam:UploadSSHPublicKey",
+      "iam:UploadSigningCertificate"
     ]
     resources = ["*"]
   }
